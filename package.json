@@ -1,0 +1,14 @@
+{
+  "name": "webhook-lab",
+  "version": "1.0.0",
+  "description": "Send signed webhooks, break the receiver on purpose, and see exactly why deliveries fail.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=18" },
+  "keywords": ["webhooks", "hmac", "retries", "support", "troubleshooting"],
+  "author": "Casey Claussen",
+  "license": "MIT"
+}
