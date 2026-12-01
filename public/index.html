@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Webhook Lab - break webhooks on purpose, learn to fix them</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2210%22 fill=%22%235ab0ff%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2M6 17l3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06M12 6l3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8"/></svg>
+      <div>
+        <h1>Webhook Lab</h1>
+        <p class="tagline">Send signed webhooks, break the receiver on purpose, and see exactly why deliveries fail.</p>
+      </div>
+    </div>
+    <div class="pill" id="conn"><span class="dot"></span><span id="connText">Connecting...</span></div>
+  </header>
+
+  <main>
+    <div class="controls">
+      <section class="panel">
+        <div class="panel-head"><h2><span class="step">1</span> Sender <span class="muted">(your platform)</span></h2></div>
+        <div class="form">
+          <label>Event
+            <select id="eventType">
+              <option value="appointment.created">appointment.created</option>
+              <option value="invoice.paid">invoice.paid</option>
+              <option value="contact.updated">contact.updated</option>
+            </select>
+          </label>
+          <label class="grow">Endpoint URL
+            <input id="target" type="url" placeholder="Leave blank to use the built-in receiver">
+          </label>
+          <button class="btn primary" id="send">Send event</button>
+        </div>
+        <ul class="facts" id="facts"></ul>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2><span class="step">2</span> Receiver <span class="muted">(customer's endpoint)</span></h2>
+          <button class="btn ghost small" id="reset">Clear logs</button>
+        </div>
+        <div class="modes" id="modes"></div>
+      </section>
+    </div>
+
+    <details class="scenarios">
+      <summary>Try these scenarios</summary>
+      <ol>
+        <li><b>Flaky</b> then send: two 503s, then success. Retries with backoff rescue the delivery.</li>
+        <li><b>Timeout</b> then send: the receiver does the work but answers late, so the sender retries and the receiver sees <i>duplicates</i>. This is why receivers must de-duplicate by event ID.</li>
+        <li><b>Wrong signing secret</b> then send: 401 on the first try and no retries, because retrying will never fix a bad secret.</li>
+        <li><b>503</b> then send, switch back to <b>200 OK</b>, then hit <b>Replay</b> on the failed delivery. That's how you recover events after an outage.</li>
+        <li>Paste a URL from <code>webhook.site</code> as the endpoint to send a real signed webhook over the internet.</li>
+      </ol>
+    </details>
+
+    <div class="columns">
+      <section class="panel">
+        <div class="panel-head"><h2>Deliveries <span class="muted small">what the sender saw</span></h2><span class="muted small" id="dCount"></span></div>
+        <div id="deliveries" class="list"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Receiver log <span class="muted small">what actually arrived</span></h2><span class="muted small" id="rCount"></span></div>
+        <div id="received" class="list"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>
